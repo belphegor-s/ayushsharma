@@ -1,5 +1,5 @@
 import Home from '@/components/Home';
-import { getRepo } from '@/lib/github';
+import { getContributions, getRepo } from '@/lib/github';
 import { projects } from '@/lib/projects';
 import { absoluteUrl, siteConfig } from '@/lib/site';
 import previews from '@/lib/previews.json';
@@ -31,11 +31,11 @@ const projectsJsonLd = {
 };
 
 export default async function Page() {
-  const stats = await Promise.all(projects.map((p) => getRepo(p.repo)));
+  const [contributions, ...stats] = await Promise.all([getContributions(siteConfig.author.github), ...projects.map((p) => getRepo(p.repo))]);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(projectsJsonLd) }} />
-      <Home projects={projects.map((p, i) => ({ ...p, stats: stats[i] }))} />
+      <Home projects={projects.map((p, i) => ({ ...p, stats: stats[i] }))} contributions={contributions} />
     </>
   );
 }

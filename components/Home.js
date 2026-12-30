@@ -6,6 +6,7 @@ import { signature } from '@/lib/fonts';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import Projects from '@/components/Projects';
+import SkylineSection from '@/components/skyline/SkylineSection';
 import DialogHost from '@/components/home/DialogHost';
 import DialogTrigger from '@/components/home/DialogTrigger';
 import { BOSS_URL } from '@/components/home/boss';
@@ -25,7 +26,7 @@ const LINKS = [
   { label: 'Email', value: siteConfig.author.email, href: `mailto:${siteConfig.author.email}`, icon: RiMailFill },
 ];
 
-export default function Home({ projects }) {
+export default function Home({ projects, contributions }) {
   return (
     <DialogHost>
       <SiteHeader>
@@ -58,6 +59,12 @@ export default function Home({ projects }) {
           <Projects projects={projects} />
         </Row>
         <Spacer />
+        {contributions && (
+          <>
+            <SkylineSection contributions={contributions} />
+            <Spacer />
+          </>
+        )}
       </main>
 
       <SiteFooter />
