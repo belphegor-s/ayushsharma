@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Square } from 'lucide-react';
+import { RiGithubFill } from 'react-icons/ri';
 import posthog from '@/lib/posthog';
 import { isMuted, onMutedChange } from '@/lib/sound';
 import { Label, buttonClass } from '@/components/ui/frame';
@@ -77,7 +78,13 @@ export default function Skyline({ start, counts, summary }) {
     <>
       <div className="flex items-start justify-between gap-6 px-5 pt-8 sm:px-6 sm:pt-10">
         <div className="min-w-0">
-          <Label as="p">The past year on GitHub</Label>
+          <Label as="p">
+            The past year on{' '}
+            <span className="whitespace-nowrap text-fg">
+              <RiGithubFill aria-hidden className="mr-1 inline-block size-3.5 align-[-0.2em]" />
+              GitHub
+            </span>
+          </Label>
           <h2 id="skyline-title" className="mt-2.5 text-xl font-semibold tracking-tight text-fg sm:text-2xl">
             My year in one line.
           </h2>
