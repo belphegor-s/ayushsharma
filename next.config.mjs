@@ -1,9 +1,3 @@
-import { projects } from './lib/projects.js';
-
-// Every project runs live in an iframe on its card and in its dialog. Each of
-// those sites must in turn list this one in its own frame-ancestors.
-const projectOrigins = projects.map((p) => new URL(p.url).origin);
-
 const securityHeaders = [
   {
     key: 'X-Content-Type-Options',
@@ -35,7 +29,7 @@ const securityHeaders = [
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: https://storage.procd.cc",
       "connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com https://vitals.vercel-insights.com https://cloudflareinsights.com",
-      ["frame-src 'self' https://storage.procd.cc", ...projectOrigins].join(' '),
+      "frame-src 'self' https://storage.procd.cc",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -48,6 +42,9 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
+    formats: ['image/avif', 'image/webp'],
+    // 31 days. Project captures carry a content hash in their name, so they never go stale.
+    minimumCacheTTL: 2678400,
     remotePatterns: [{ protocol: 'https', hostname: 'storage.procd.cc', pathname: '/**' }],
   },
   async headers() {
