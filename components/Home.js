@@ -9,6 +9,7 @@ import Projects from '@/components/Projects';
 import SkylineSection from '@/components/skyline/SkylineSection';
 import DialogHost from '@/components/home/DialogHost';
 import DialogTrigger from '@/components/home/DialogTrigger';
+import CopyEmail from '@/components/home/CopyEmail';
 import { BOSS_URL } from '@/components/home/boss';
 import { Label, Row, Spacer, buttonClass, navItemClass } from '@/components/ui/frame';
 
@@ -23,7 +24,6 @@ const LINKS = [
   { label: 'GitHub', value: siteConfig.author.github, href: siteConfig.social.github, icon: RiGithubFill },
   { label: 'LinkedIn', value: siteConfig.author.name, href: siteConfig.social.linkedin, icon: RiLinkedinBoxFill },
   { label: 'X', value: siteConfig.author.twitter, href: siteConfig.social.twitter, icon: RiTwitterXFill },
-  { label: 'Email', value: siteConfig.author.email, href: `mailto:${siteConfig.author.email}`, icon: RiMailFill },
 ];
 
 export default function Home({ projects, contributions }) {
@@ -41,7 +41,7 @@ export default function Home({ projects, contributions }) {
         </DialogTrigger>
       </SiteHeader>
 
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <Links />
         <Spacer />
@@ -82,18 +82,28 @@ function Hero() {
           <Label as="p" className="reveal">
             {siteConfig.tagline}
           </Label>
-          <h1 className={`${signature.className} mt-3 text-[2.6rem] font-bold leading-[1.15] text-fg sm:text-6xl lg:text-[4.25rem]`}>
-            {/* The wipe cover sits on this span rather than the heading so it is exactly as
-                wide as the name, and never reaches the rails or the line above. */}
-            <span className="sign">
-              Ayush Sharma
-              {/* Dot caps the exit stroke of the final "a" (Dancing Script Bold: tip ≈ 0.034em past the advance,
-                  0.164em above baseline, rising up-right), nudged along the stroke with a small gap from the tip,
-                  like an "i" dot sits off its stem. */}
-              <a href="/matrix" aria-hidden tabIndex={-1} className="relative bottom-[0.21em] ml-[0.03em] inline-block size-[0.085em] rounded-full bg-red-500 transition-transform duration-300 hover:scale-150" />
-            </span>
-          </h1>
-          <span aria-hidden className="draw-line dash-line mt-2 block h-px w-full max-w-xs" />
+          {/* Shrinks to the name, so the line below ends exactly where the signature does. */}
+          <div className="w-fit">
+            <h1 className={`${signature.className} mt-3 text-[2.6rem] font-bold leading-[1.15] text-fg sm:text-6xl lg:text-[4.25rem]`}>
+              {/* The wipe cover sits on this span rather than the heading so it is exactly as
+                  wide as the name, and never reaches the rails or the line above. */}
+              <span className="sign">
+                Ayush Sharma
+                {/* Dot caps the exit stroke of the final "a" (Dancing Script Bold: tip ≈ 0.034em past the advance,
+                    0.164em above baseline, rising up-right), nudged along the stroke with a small gap from the tip,
+                    like an "i" dot sits off its stem. */}
+                <a href="/matrix" aria-hidden tabIndex={-1} className="relative bottom-[0.21em] ml-[0.03em] inline-block size-[0.085em] rounded-full bg-red-500 transition-transform duration-300 hover:scale-150" />
+              </span>
+            </h1>
+            {/* The pronouns sit where the signature line trails off, and arrive as it finishes drawing.
+                The row is 1px tall so the text centers on the line without pushing the bio down. */}
+            <div className="mt-2 flex h-px items-center gap-2.5">
+              <span aria-hidden className="draw-line dash-line block h-px flex-1" />
+              <span className="reveal font-mono text-[11px] leading-none tracking-[0.06em] text-subtle" style={{ '--delay': '750ms' }}>
+                {siteConfig.author.pronouns}
+              </span>
+            </div>
+          </div>
           <p className="reveal mt-5 max-w-md text-[15px] leading-relaxed text-muted sm:text-base" style={{ '--delay': '80ms' }}>
             {siteConfig.bio}
           </p>
@@ -167,32 +177,29 @@ function Portrait() {
   );
 }
 
+const tileClass = 'group flex h-full flex-col justify-between gap-6 p-4 transition-colors hover:bg-surface focus-visible:-outline-offset-2 sm:px-6 sm:py-5';
+
 function Links() {
   return (
     <Row>
       <ul className="grid grid-cols-2 gap-px bg-line sm:grid-cols-4">
-        {LINKS.map(({ label, value, href, icon: Icon }) => {
-          const external = !href.startsWith('mailto:');
-          return (
-            <li key={label} className="bg-bg">
-              <a
-                href={href}
-                {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
-               
-                className="group flex h-full flex-col justify-between gap-6 p-4 transition-colors hover:bg-surface focus-visible:-outline-offset-2 sm:px-6 sm:py-5"
-              >
-                <span className="flex items-center justify-between">
-                  <Icon aria-hidden className="size-4 text-fg" />
-                  <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden className="text-subtle transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" />
-                </span>
-                <span className="block min-w-0">
-                  <span className="block text-[13px] font-medium text-fg">{label}</span>
-                  <span className="mt-0.5 block truncate text-xs text-muted">{value}</span>
-                </span>
-              </a>
-            </li>
-          );
-        })}
+        {LINKS.map(({ label, value, href, icon: Icon }) => (
+          <li key={label} className="bg-bg">
+            <a href={href} target="_blank" rel="noopener noreferrer" className={tileClass}>
+              <span className="flex items-center justify-between">
+                <Icon aria-hidden className="size-4 text-fg" />
+                <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden className="text-subtle transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" />
+              </span>
+              <span className="block min-w-0">
+                <span className="block text-[13px] font-medium text-fg">{label}</span>
+                <span className="mt-0.5 block truncate text-xs text-muted">{value}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+        <li className="relative bg-bg">
+          <CopyEmail email={siteConfig.author.email} icon={<RiMailFill aria-hidden className="size-4 text-fg" />} className={tileClass} />
+        </li>
       </ul>
     </Row>
   );

@@ -5,10 +5,12 @@ import { ArrowRight } from 'lucide-react';
 import posthog from '@/lib/posthog';
 import { play } from '@/lib/sound';
 import { siteConfig } from '@/lib/site';
+import { LIMITS, TRAP_FIELD } from '@/lib/contact';
 import Modal, { ModalHeader } from '@/components/ui/Modal';
 import { Label, buttonClass, textLinkClass } from '@/components/ui/frame';
 
-const EMPTY = { name: '', email: '', message: '' };
+const EMPTY = { name: '', email: '', message: '', [TRAP_FIELD]: '' };
+const FAILED = `Could not send your message. Please email ${siteConfig.author.email} instead.`;
 
 /* The toaster travels with this dialog: the contact form is the only thing on the site
    that raises a toast, so sonner loads with it rather than with the page. */
@@ -80,15 +82,21 @@ function ContactForm({ onSent }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-      if (!res.ok) throw new Error('Could not send your message. Please try again.');
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({}));
+        toast.error(error || FAILED, { id: toastId });
+        play('error');
+        return;
+      }
 
       toast.success('Message sent. Talk soon.', { id: toastId });
       play('success');
-      posthog.capture('contact_form_submitted', { name: form.name, email: form.email, message: form.message });
+      // Only that it happened. What was written is between the visitor and the inbox.
+      posthog.capture('contact_form_submitted');
       setForm(EMPTY);
       setTimeout(onSent, 800);
     } catch (error) {
-      toast.error(error.message || 'Something went wrong.', { id: toastId });
+      toast.error(FAILED, { id: toastId });
       play('error');
       console.error('Form submission error:', error);
     } finally {
@@ -114,14 +122,19 @@ function ContactForm({ onSent }) {
 
         <div className="space-y-4 px-5 py-6 sm:px-6">
           <Field id="name" label="Name">
-            <input id="name" name="name" type="text" required autoComplete="name" value={form.name} onChange={onChange} placeholder="Your name" className={`${fieldClass} h-10`} data-autofocus />
+            <input id="name" name="name" type="text" required maxLength={LIMITS.name} autoComplete="name" value={form.name} onChange={onChange} placeholder="Your name" className={`${fieldClass} h-10`} data-autofocus />
           </Field>
           <Field id="email" label="Email">
-            <input id="email" name="email" type="email" required autoComplete="email" value={form.email} onChange={onChange} placeholder="you@example.com" className={`${fieldClass} h-10`} />
+            <input id="email" name="email" type="email" required maxLength={LIMITS.email} autoComplete="email" value={form.email} onChange={onChange} placeholder="you@example.com" className={`${fieldClass} h-10`} />
           </Field>
           <Field id="message" label="Message">
-            <textarea id="message" name="message" required rows={5} value={form.message} onChange={onChange} placeholder="What are you working on?" className={`${fieldClass} resize-none py-2.5`} />
+            <textarea id="message" name="message" required maxLength={LIMITS.message} rows={5} value={form.message} onChange={onChange} placeholder="What are you working on?" className={`${fieldClass} resize-none py-2.5`} />
           </Field>
+          {/* Bait for form-filling scripts: off screen, out of the tab order, hidden from screen readers. */}
+          <div aria-hidden className="absolute -left-[9999px] size-px overflow-hidden">
+            <label htmlFor={TRAP_FIELD}>Leave this empty</label>
+            <input id={TRAP_FIELD} name={TRAP_FIELD} type="text" tabIndex={-1} autoComplete="off" value={form[TRAP_FIELD]} onChange={onChange} />
+          </div>
         </div>
       </div>
 

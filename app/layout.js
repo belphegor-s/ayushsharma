@@ -1,9 +1,14 @@
 import { Geist, Geist_Mono } from 'next/font/google';
 import NextTopLoader from 'nextjs-toploader';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import SeasonLayer from '@/components/season/SeasonLayer';
 import SoundLayer from '@/components/SoundLayer';
 import './globals.css';
 import { absoluteUrl, siteConfig } from '@/lib/site';
+import { seasonScript } from '@/lib/seasons';
+
+/* Every page is rebuilt daily, which keeps the schedule in seasonScript ahead of today. */
+export const revalidate = 86400;
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -97,11 +102,16 @@ export default function RootLayout({ children }) {
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: seasonScript() }} />
       </head>
       <body className="min-h-dvh bg-bg font-sans text-fg antialiased">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-fg focus:px-3 focus:py-2 focus:text-[13px] focus:font-medium focus:text-bg">
+          Skip to content
+        </a>
         <NextTopLoader color="var(--fg)" height={2} showSpinner={false} shadow={false} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
+        <SeasonLayer />
         <SoundLayer />
         <SpeedInsights />
       </body>

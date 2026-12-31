@@ -8,7 +8,7 @@ export default function NotFound() {
   return (
     <>
       <SiteHeader />
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Row>
           <div className="relative flex min-h-[50vh] flex-col justify-center px-5 py-16 sm:px-6">
             <div aria-hidden className="grid-texture pointer-events-none absolute inset-0" />

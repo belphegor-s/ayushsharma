@@ -57,7 +57,7 @@ function CoolGrid({ projects }) {
   return (
     <ul className="grid gap-px bg-line sm:grid-cols-2">
       {projects.map((project, i) => (
-        <li key={project.slug} className={`bg-bg ${lead && i === 0 ? 'sm:col-span-2' : ''}`}>
+        <li key={project.slug} id={project.slug} className={`bg-bg ${lead && i === 0 ? 'sm:col-span-2' : ''}`}>
           <ProjectCard project={project} lead={lead && i === 0} />
         </li>
       ))}
@@ -65,7 +65,7 @@ function CoolGrid({ projects }) {
   );
 }
 
-/* Compact rows: icon, name, one line of summary, domain. Same stretched-button
+/* Compact rows: icon, name, one line of summary, domain. Same stretched-link
    trick as the cards, so the whole row opens the dialog. From sm up the icon
    gives way to a thumbnail of the site. */
 function PlainList({ projects }) {
@@ -74,7 +74,7 @@ function PlainList({ projects }) {
       {projects.map((project) => {
         const Icon = ICONS[project.slug] || Box;
         return (
-          <li key={project.slug} className="group relative flex items-center gap-4 px-5 py-4 transition-colors hover:bg-surface has-[button:focus-visible]:bg-surface sm:px-6">
+          <li key={project.slug} id={project.slug} className="group relative flex items-center gap-4 px-5 py-4 transition-colors hover:bg-surface has-[a:focus-visible]:bg-surface sm:px-6">
             <span
               className={`grid size-8 shrink-0 place-items-center rounded-md border border-line text-subtle transition-colors group-hover:border-line-strong group-hover:text-fg ${hasPreview(project.slug) ? 'sm:hidden' : ''}`}
             >
@@ -90,8 +90,7 @@ function PlainList({ projects }) {
                 <h4 className="text-sm font-medium tracking-tight text-fg/85 group-hover:text-fg">
                   <ProjectTrigger
                     slug={project.slug}
-                    aria-haspopup="dialog"
-                    className="cursor-pointer text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-fg"
+                    className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-fg"
                   >
                     {project.name}
                   </ProjectTrigger>
@@ -109,15 +108,15 @@ function PlainList({ projects }) {
   );
 }
 
-/* Whole card is clickable through the title button's stretched ::after, which
-   keeps the markup valid (no block content inside a button). The lead card puts
+/* Whole card is clickable through the title link's stretched ::after, so the
+   link is still announced by the project's name alone. The lead card puts
    its preview beside the text from sm up; every other card, and the lead on a
    phone, stacks it between the tags and the footer. */
 function ProjectCard({ project, lead = false }) {
   const Icon = ICONS[project.slug] || Box;
   return (
     <article
-      className={`group relative flex h-full flex-col p-5 transition-colors hover:bg-surface has-[button:focus-visible]:bg-surface sm:p-6 ${
+      className={`group relative flex h-full flex-col p-5 transition-colors hover:bg-surface has-[a:focus-visible]:bg-surface sm:p-6 ${
         lead ? "sm:grid sm:grid-cols-2 sm:grid-rows-[auto_1fr_auto] sm:gap-x-8 sm:[grid-template-areas:'head_shot'_'body_shot'_'foot_shot']" : ''
       }`}
     >
@@ -133,8 +132,7 @@ function ProjectCard({ project, lead = false }) {
         <h4 className={`mt-1.5 font-semibold tracking-tight text-fg ${lead ? 'text-xl sm:text-2xl' : 'text-lg'}`}>
           <ProjectTrigger
             slug={project.slug}
-            aria-haspopup="dialog"
-            className="cursor-pointer text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-fg"
+            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-fg"
           >
             {project.name}
           </ProjectTrigger>

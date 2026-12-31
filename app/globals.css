@@ -262,6 +262,103 @@
   }
 }
 
+/* ---------- Seasons ----------
+   <html data-season> is set before the first paint (see lib/seasons.js), and data-effects
+   while the moving parts are allowed to run. Everything still is plain CSS on markup that
+   is always there, so nothing pops in or shifts. */
+.guest,
+.guest > *,
+.season-only,
+.season-lights {
+  display: none;
+}
+/* The narrowest phones have no room left beside the name. */
+@media (min-width: 360px) {
+  [data-season] .guest {
+    display: block;
+  }
+}
+[data-season] .season-only {
+  display: inline-flex;
+}
+:is([data-season='winter'], [data-season='christmas'], [data-season='new-year']) .guest-snowman,
+[data-season='winter'] .hat-winter,
+[data-season='christmas'] .hat-christmas,
+[data-season='new-year'] .hat-new-year,
+[data-season='lunar-new-year'] .guest-lunar-new-year,
+[data-season='halloween'] .guest-halloween,
+[data-season='diwali'] .guest-diwali {
+  display: inline;
+}
+/* White snow needs an edge on a white page and none on a dark one; the black hat, the reverse. */
+.guest {
+  --edge: #6b7a8d;
+  --hat: #1f1f1f;
+}
+[data-theme='dark'] .guest {
+  --edge: transparent;
+  --hat: #6b7280;
+}
+.snow-edge,
+.stroke-edge {
+  stroke: var(--edge);
+}
+.fill-hat {
+  fill: var(--hat);
+}
+.stroke-hat {
+  stroke: var(--hat);
+}
+
+/* The canvas only ever darkens a light page or lightens a dark one, so whatever drifts past
+   text goes behind it to the eye and never makes it harder to read. */
+.season-canvas {
+  mix-blend-mode: darken;
+}
+[data-theme='dark'] .season-canvas {
+  mix-blend-mode: lighten;
+}
+
+/* A string of lights hung from the header's hairline. The bulbs are two sets, so they can
+   take turns to glow. */
+[data-season='christmas'] .season-lights {
+  display: block;
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 10px;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.season-lights::before,
+.season-lights::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='10'%3E%3Cpath d='M0 .5Q32 6 64 .5Q96 6 128 .5Q160 6 192 .5Q224 6 256 .5' fill='none' stroke='%238a8a8a' stroke-opacity='.6' stroke-width='.7'/%3E%3Cellipse cx='32' cy='5.6' rx='1.4' ry='2.1' fill='%23ef4444'/%3E%3Cellipse cx='160' cy='5.6' rx='1.4' ry='2.1' fill='%2322a35a'/%3E%3C/svg%3E") 50% 0 repeat-x;
+}
+.season-lights::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='10'%3E%3Cellipse cx='96' cy='5.6' rx='1.4' ry='2.1' fill='%23f5b638'/%3E%3Cellipse cx='224' cy='5.6' rx='1.4' ry='2.1' fill='%23f5b638'/%3E%3C/svg%3E");
+}
+
+@keyframes season-twinkle {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes season-flicker {
+  50% {
+    transform: scale(0.94, 1.08) rotate(-2deg);
+  }
+}
+[data-effects] .season-lights::after {
+  animation: season-twinkle 3.6s ease-in-out infinite;
+}
+[data-effects] .flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: season-flicker 1.1s ease-in-out infinite;
+}
+
 /* iOS Safari zooms the viewport when focusing a control whose font-size
    is below 16px. Force 16px on touch devices only, desktop sizing (text-sm)
    stays intact. !important is needed to beat Tailwind utility specificity. */

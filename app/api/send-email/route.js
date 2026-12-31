@@ -1,14 +1,39 @@
 import { Resend } from 'resend';
 import { NextResponse } from 'next/server';
+import { LIMITS, TRAP_FIELD } from '@/lib/contact';
+import { createRateLimiter } from '@/lib/rate-limit';
+import { siteConfig } from '@/lib/site';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const fromEmail = 'Ayush Sharma <hello@ayushsharma.me>';
 const notifyEmail = 'ayush2162002@gmail.com';
 
-const isValidEmail = (email) => {
-  const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return regex.test(email);
-};
+const HOUR = 60 * 60 * 1000;
+const perVisitor = createRateLimiter({ limit: 5, windowMs: HOUR });
+// A ceiling for everyone together, in case the visitor's address is being faked.
+const overall = createRateLimiter({ limit: 40, windowMs: HOUR });
+
+// Roomy enough for every field at its limit, even if each character needs escaping.
+const MAX_BODY = 40_000;
+
+const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+const fail = (status, error, headers) => NextResponse.json({ error }, { status, headers });
+
+/* Browsers always name the page a POST came from; it has to be this site. */
+function isSameOrigin(request) {
+  try {
+    return new URL(request.headers.get('origin')).host === request.headers.get('host');
+  } catch {
+    return false;
+  }
+}
+
+/* Cloudflare sits in front of Vercel, so the usual forwarded headers hold Cloudflare's
+   own address, shared by many visitors. Its header has the real one. */
+const visitorIp = (request) => request.headers.get('cf-connecting-ip') || request.headers.get('x-real-ip') || 'unknown';
+
+const text = (value) => (typeof value === 'string' ? value.trim() : '');
 
 const escapeHtml = (str) =>
   str
@@ -19,25 +44,38 @@ const escapeHtml = (str) =>
     .replace(/'/g, '&#39;');
 
 export async function POST(request) {
+  if (!isSameOrigin(request)) return fail(403, 'This form only works from the site itself.');
+
+  let body;
   try {
-    const body = await request.json();
-    const { name, email, message } = body;
+    const raw = await request.text();
+    if (raw.length > MAX_BODY) return fail(413, 'That message is too long.');
+    body = JSON.parse(raw);
+  } catch {
+    return fail(400, 'That message could not be read.');
+  }
 
-    if (!name || typeof name !== 'string' || name.trim().length === 0) {
-      return NextResponse.json({ error: 'Name is required' }, { status: 400 });
-    }
+  // Looks like success, so a script learns nothing from being caught.
+  if (text(body?.[TRAP_FIELD])) return NextResponse.json({ success: true });
 
-    if (!email || typeof email !== 'string' || !isValidEmail(email)) {
-      return NextResponse.json({ error: 'Valid email is required' }, { status: 400 });
-    }
+  // Control characters have no place in a one-line field, least of all in the subject.
+  const name = text(body?.name).replace(/[\u0000-\u001f\u007f]+/g, ' ');
+  const email = text(body?.email);
+  const message = text(body?.message);
 
-    if (!message || typeof message !== 'string' || message.trim().length === 0) {
-      return NextResponse.json({ error: 'Message is required' }, { status: 400 });
-    }
+  if (!name) return fail(400, 'Please add your name.');
+  if (name.length > LIMITS.name) return fail(400, `Please keep your name under ${LIMITS.name} characters.`);
+  if (email.length > LIMITS.email || !isValidEmail(email)) return fail(400, 'Please enter a valid email address.');
+  if (!message) return fail(400, 'Please write a message.');
+  if (message.length > LIMITS.message) return fail(400, `Please keep your message under ${LIMITS.message} characters.`);
 
-    const safeName = escapeHtml(name.trim());
-    const safeEmail = escapeHtml(email.trim());
-    const safeMessage = escapeHtml(message.trim()).replace(/\n/g, '<br>');
+  const wait = perVisitor(visitorIp(request)) || overall('all');
+  if (wait) return fail(429, `Too many messages for now. Please email ${siteConfig.author.email} instead.`, { 'Retry-After': String(wait) });
+
+  try {
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safeMessage = escapeHtml(message).replace(/\n/g, '<br>');
 
     const html = `
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #0c0d10; background-image: radial-gradient(rgba(255,255,255,0.10) 1px, transparent 1.2px); background-size: 18px 18px; padding: 40px 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
@@ -67,23 +105,18 @@ export async function POST(request) {
       </table>
     `;
 
-    const { data, error } = await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: fromEmail,
       to: [notifyEmail],
-      replyTo: email.trim(),
+      replyTo: email,
       subject: `New message from ${name} (${email})`,
       html,
     });
+    if (error) throw error;
 
-    if (error) {
-      console.error('Resend Error:', error);
-      return NextResponse.json({ error: 'Failed to send email', details: error.message }, { status: 500 });
-    }
-
-    console.log('Resend Success:', data);
-    return NextResponse.json({ success: true, messageId: data?.id }, { status: 200 });
+    return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Unexpected Error:', error);
-    return NextResponse.json({ error: 'An unexpected error occurred' }, { status: 500 });
+    console.error('Contact email failed:', error);
+    return fail(500, `Could not send your message. Please email ${siteConfig.author.email} instead.`);
   }
 }

@@ -16,7 +16,7 @@ export default function LegalPage({ title, updated, intro, children }) {
         </Link>
       </SiteHeader>
 
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         <Row>
           <div className="px-5 pb-8 pt-10 sm:px-6 sm:pb-10 sm:pt-14">
             <Label as="p">Legal · Updated {updated}</Label>

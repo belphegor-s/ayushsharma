@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, Coffee } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
+import SeasonToggle from '@/components/season/SeasonToggle';
 import SoundToggle from '@/components/SoundToggle';
 import { Label, Row, textLinkClass } from '@/components/ui/frame';
 import { siteConfig } from '@/lib/site';
@@ -22,6 +23,7 @@ export default function SiteFooter() {
             </Label>
           </div>
           <div className="flex items-center gap-2 self-start sm:self-auto">
+            <SeasonToggle />
             <SoundToggle />
             <ThemeToggle />
           </div>
