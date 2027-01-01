@@ -1,13 +1,13 @@
 'use client';
-import { ArrowUpRight, Box, Check, Clapperboard, Code2, Globe, Link2, MessagesSquare, Webhook } from 'lucide-react';
-import { RiGithubFill } from 'react-icons/ri';
+import { ArrowUpRight, Box, Check, Clapperboard, Code2, Globe, Link2, MessagesSquare, PanelRight, ScanText, Webhook } from 'lucide-react';
+import { RiChromeFill, RiGithubFill } from 'react-icons/ri';
 import posthog from '@/lib/posthog';
 import Modal, { ModalHeader } from '@/components/ui/Modal';
 import { Label, buttonClass, textLinkClass } from '@/components/ui/frame';
 import Preview, { hasPreview } from '@/components/projects/Preview';
 import { chipClass } from '@/components/projects/styles';
 
-const ICONS = { transcoder: Clapperboard, pluck: Globe, huddle: MessagesSquare, knox: Code2, shrt: Link2, webhooks: Webhook };
+const ICONS = { transcoder: Clapperboard, pluck: Globe, huddle: MessagesSquare, copyable: ScanText, 'pluck-chrome': PanelRight, knox: Code2, shrt: Link2, webhooks: Webhook };
 
 export default function ProjectDialog({ project, open, onClose }) {
   return (
@@ -20,12 +20,13 @@ export default function ProjectDialog({ project, open, onClose }) {
 function ProjectDetail({ project, onClose }) {
   const Icon = ICONS[project.slug] || Box;
   const { stats } = project;
-  const github = `https://github.com/${project.repo}`;
+  const github = project.repo && `https://github.com/${project.repo}`;
 
   const facts = [
     { label: 'Live', value: project.domain, href: project.url },
-    { label: 'Source', value: project.repo.split('/')[1], href: github },
-  ];
+    github && { label: 'Source', value: project.repo.split('/')[1], href: github },
+    project.store && { label: 'Install', value: 'Chrome Web Store', href: project.store },
+  ].filter(Boolean);
   if (stats?.language && stats?.updated) {
     facts.push({ label: 'Language', value: stats.language }, { label: 'Updated', value: stats.updated });
   }
@@ -120,20 +121,34 @@ function ProjectDetail({ project, onClose }) {
       <div className="flex shrink-0 flex-col gap-3 border-t border-line p-3 sm:flex-row sm:items-center sm:justify-between sm:pl-6">
         {repoMeta.length > 0 ? <Label className="max-sm:hidden">{repoMeta.join(' · ')}</Label> : <span className="max-sm:hidden" />}
         <div className="flex gap-2">
-          <a href={github} target="_blank" rel="noopener noreferrer" className={`${buttonClass.secondary} max-sm:flex-1`}>
-            <RiGithubFill size={16} aria-hidden />
-            Source
-          </a>
+          {github && (
+            <a href={github} target="_blank" rel="noopener noreferrer" className={`${buttonClass.secondary} ${project.store ? 'max-sm:hidden' : 'max-sm:flex-1'}`}>
+              <RiGithubFill size={16} aria-hidden />
+              Source
+            </a>
+          )}
           <a
             href={project.url}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => posthog.capture('clicked_project', { project: project.name })}
-            className={`${buttonClass.primary} max-sm:flex-1`}
+            className={`${project.store ? buttonClass.secondary : buttonClass.primary} max-sm:flex-1`}
           >
             Visit site
             <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden />
           </a>
+          {project.store && (
+            <a
+              href={project.store}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => posthog.capture('clicked_project', { project: project.name, from: 'store' })}
+              className={`${buttonClass.primary} max-sm:flex-1`}
+            >
+              <RiChromeFill size={15} aria-hidden />
+              Add to Chrome
+            </a>
+          )}
         </div>
       </div>
     </>

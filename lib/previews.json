@@ -44,6 +44,30 @@
       "blur": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAACwAQCdASoQAAoAA4BaJaQAAueEMAvgAP710wKjNPbZ1aBgKW3E0BJ4jCAAAA=="
     }
   },
+  "copyable": {
+    "light": {
+      "src": "/projects/copyable-light.6ba78ba9.webp",
+      "width": 1280,
+      "height": 800,
+      "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoQAAoAA4BaJZgC7AEQ5W71IR9wAP7vqTQ0nALQWII5OqJ54zMsJWkBmD2VOSplUsLvFZE6JFIOgz7CZYt5w+6WEY4/LRnAAAA="
+    },
+    "captured": "2027-01-01"
+  },
+  "pluck-chrome": {
+    "light": {
+      "src": "/projects/pluck-chrome-light.d508758b.webp",
+      "width": 1280,
+      "height": 800,
+      "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoQAAoAA4BaJZwAAsfebt+eHgAA/vJwXVgetRuTJRhMyRmb147sxtTdsto2ON8wHoLNs0PxTkgvLFd33HAAAA=="
+    },
+    "captured": "2027-01-01",
+    "dark": {
+      "src": "/projects/pluck-chrome-dark.0e739611.webp",
+      "width": 1280,
+      "height": 800,
+      "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAQCdASoQAAoAA4BaJZwAAsf2QX4X8AD+9LaUxkzdG4ybO4nD6VD1nFEiW0RVdK7uK8rYjZnfRgzM2Pc7rzk9zDUqtEnYzUPNVMNpDV6xCoGFhQAAAA=="
+    }
+  },
   "knox": {
     "light": {
       "src": "/projects/knox-light.d0e868cf.webp",

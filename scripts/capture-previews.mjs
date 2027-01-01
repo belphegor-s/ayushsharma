@@ -57,6 +57,8 @@ async function capture(browser, url, colorScheme) {
   try {
     await page.goto(url, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => page.waitForLoadState('load'));
     await page.evaluate(() => document.fonts?.ready);
+    // Turn down a consent notice, so it is not in the picture.
+    await page.getByRole('button', { name: 'No thanks' }).click({ timeout: 1000 }).catch(() => {});
     // Let entrance animations and late images settle.
     await page.waitForTimeout(1500);
     return await page.screenshot({ type: 'png' });

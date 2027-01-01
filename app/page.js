@@ -18,12 +18,13 @@ const projectsJsonLd = {
     '@type': 'ListItem',
     position: i + 1,
     item: {
-      '@type': 'WebApplication',
+      '@type': project.store ? 'SoftwareApplication' : 'WebApplication',
       name: project.name,
       url: project.url,
       description: project.description,
       applicationCategory: project.category,
       keywords: project.tags.join(', '),
+      ...(project.store && { installUrl: project.store, operatingSystem: 'Chrome' }),
       ...(previews[project.slug] && { image: absoluteUrl(previews[project.slug].light.src) }),
       author: { '@id': `${siteConfig.url}/#person` },
     },
@@ -31,7 +32,7 @@ const projectsJsonLd = {
 };
 
 export default async function Page() {
-  const [contributions, ...stats] = await Promise.all([getContributions(siteConfig.author.github), ...projects.map((p) => getRepo(p.repo))]);
+  const [contributions, ...stats] = await Promise.all([getContributions(siteConfig.author.github), ...projects.map((p) => p.repo && getRepo(p.repo))]);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(projectsJsonLd) }} />

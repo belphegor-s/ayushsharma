@@ -17,6 +17,8 @@ longing, rusted, seventeen, daybreak, furnace, nine, benign, homecoming, one, fr
 - [Transcoder](https://transcode.procd.cc/): Upload a video, get back adaptive HLS from 144p to 4K with AI captions in two languages. No ffmpeg, no infra to babysit.
 - [Pluck](https://pluck.procd.cc/): Give a model the page, not the HTML. Any URL comes back as clean markdown or JSON matching a schema you describe.
 - [huddle](https://huddle.procd.cc/): Team chat you run yourself. Channels, threads, files, voice notes, search and calls, in one container and a Postgres.
+- [Copyable](https://copyable.procd.cc/): Chrome extension. Copy text from anything on your screen: images, videos, PDFs, and sites that block copying.
+- [Pluck for Chrome](https://pluck.procd.cc/extension): Chrome extension. The page you are on as clean markdown, ready to paste into any AI chat.
 - [Knox](https://knox.procd.cc/): Real VS Code in your browser, open in one click, no install. Plus a code-execution API for running untrusted code from your own apps.
 - [SHRT](https://short.procd.cc/): Short links that resolve at the edge, with per-click analytics that do not follow anyone around.
 - [Webhook Tester](https://webhooks.procd.cc/): Spin up a webhook endpoint and watch every request it receives land in your dashboard live.
