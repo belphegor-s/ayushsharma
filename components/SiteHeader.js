@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Logo from '@/components/Logo';
+import ThemeButton from '@/components/ThemeButton';
 import SeasonGuest from '@/components/season/SeasonGuest';
 import { Row } from '@/components/ui/frame';
 
@@ -14,11 +15,14 @@ export default function SiteHeader({ children }) {
           </Link>
           <SeasonGuest className="size-5 shrink-0" />
         </div>
-        {children && (
-          <nav aria-label="Primary" className="flex items-center gap-0.5">
-            {children}
-          </nav>
-        )}
+        <div className="flex items-center gap-0.5">
+          {children && (
+            <nav aria-label="Primary" className="flex items-center gap-0.5">
+              {children}
+            </nav>
+          )}
+          <ThemeButton />
+        </div>
       </div>
       <span aria-hidden className="season-lights" />
     </Row>

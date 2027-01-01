@@ -2,34 +2,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { play } from '@/lib/sound';
+import { applyTheme, onThemeChange, readTheme, setTheme } from '@/lib/theme';
 
-const STORAGE_KEY = 'theme';
 const OPTIONS = [
   { value: 'system', label: 'System', icon: Monitor },
   { value: 'light', label: 'Light', icon: Sun },
   { value: 'dark', label: 'Dark', icon: Moon },
 ];
-
-const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-function applyTheme(pref) {
-  const dark = pref === 'dark' || (pref === 'system' && prefersDark());
-  const root = document.documentElement;
-  root.classList.add('theme-switching');
-  root.dataset.theme = dark ? 'dark' : 'light';
-  root.style.colorScheme = dark ? 'dark' : 'light';
-  // Flush styles so the swap lands with transitions off, then turn them back on.
-  window.getComputedStyle(root).getPropertyValue('color');
-  requestAnimationFrame(() => root.classList.remove('theme-switching'));
-}
-
-function readPref() {
-  try {
-    return localStorage.getItem(STORAGE_KEY) || 'system';
-  } catch {
-    return 'system';
-  }
-}
 
 export default function ThemeToggle({ className = '' }) {
   const [pref, setPref] = useState(null);
@@ -38,18 +17,12 @@ export default function ThemeToggle({ className = '' }) {
   const buttonsRef = useRef([]);
 
   useEffect(() => {
-    setPref(readPref());
+    setPref(readTheme());
     const frame = requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)));
-    const onStorage = (e) => {
-      if (e.key !== STORAGE_KEY) return;
-      const next = e.newValue || 'system';
-      setPref(next);
-      applyTheme(next);
-    };
-    window.addEventListener('storage', onStorage);
+    const unsubscribe = onThemeChange(setPref);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('storage', onStorage);
+      unsubscribe();
     };
   }, []);
 
@@ -65,12 +38,7 @@ export default function ThemeToggle({ className = '' }) {
     if (value === pref) return;
     const index = (v) => Math.max(0, OPTIONS.findIndex((o) => o.value === v));
     play('themeSlide', index(pref), index(value));
-    setPref(value);
-    try {
-      if (value === 'system') localStorage.removeItem(STORAGE_KEY);
-      else localStorage.setItem(STORAGE_KEY, value);
-    } catch {}
-    applyTheme(value);
+    setTheme(value);
   };
 
   const onKeyDown = (e, i) => {
