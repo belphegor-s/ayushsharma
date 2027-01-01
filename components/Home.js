@@ -19,9 +19,6 @@ import { Label, Row, Spacer, buttonClass, navItemClass } from '@/components/ui/f
    components, so none of the markup below, and none of the icon sets it draws from,
    costs the visitor a byte of JavaScript. */
 
-const AVATAR_BLUR =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAT0lEQVR4nAFEALv/AOft6/+kpqb/qq2t/+ft7P8A5ejn//f7/P/7////5erp/wDJzMz/i42M/5qcnP/Fx8f/AIKDg/8BAQH/DQ0N/1ZXVv8Tdy+WmlzRbwAAAABJRU5ErkJggg==';
-
 const LINKS = [
   { label: 'GitHub', value: siteConfig.author.github, href: siteConfig.social.github, icon: RiGithubFill },
   { label: 'LinkedIn', value: siteConfig.author.name, href: siteConfig.social.linkedin, icon: RiLinkedinBoxFill },
@@ -167,17 +164,21 @@ function Portrait() {
     <div className="reveal relative justify-self-start sm:order-last sm:mr-2 lg:mr-8" style={{ '--delay': '80ms' }}>
       <div className="rounded-full border border-line bg-bg p-1">
         <div className="relative size-20 overflow-hidden rounded-full bg-surface-2 sm:size-32 lg:size-36">
-          <Image
-            src="/assets/ayush.png"
-            alt="Portrait of Ayush Sharma"
-            fill
-            priority
-            sizes="(min-width: 1024px) 144px, (min-width: 640px) 128px, 80px"
-            placeholder="blur"
-            blurDataURL={AVATAR_BLUR}
-            className="select-none object-cover"
-            draggable={false}
-          />
+          {/* Graphite on light, chalk on dark. Lazy, so only the visible one is fetched. */}
+          {[
+            ['light', 'dark:hidden'],
+            ['dark', 'hidden dark:block'],
+          ].map(([theme, visibility]) => (
+            <Image
+              key={theme}
+              src={`/assets/ayush-sketch-${theme}.webp`}
+              alt="Sketch of Ayush Sharma"
+              fill
+              sizes="(min-width: 1024px) 144px, (min-width: 640px) 128px, 80px"
+              className={`select-none object-cover ${visibility}`}
+              draggable={false}
+            />
+          ))}
         </div>
       </div>
     </div>
