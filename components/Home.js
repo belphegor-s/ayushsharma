@@ -12,7 +12,6 @@ import DialogTrigger from '@/components/home/DialogTrigger';
 import CopyEmail from '@/components/home/CopyEmail';
 import LocalTime from '@/components/home/LocalTime';
 import SayName from '@/components/home/SayName';
-import Portrait from '@/components/home/Portrait';
 import { BOSS_URL } from '@/components/home/boss';
 import { Label, Row, Spacer, buttonClass, navItemClass } from '@/components/ui/frame';
 
@@ -77,7 +76,7 @@ function Hero() {
     <Row>
       <div className="relative grid items-center gap-7 px-5 pb-10 pt-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-10 sm:px-6 sm:pb-12 sm:pt-14 lg:pt-16">
         <div aria-hidden className="grid-texture pointer-events-none absolute inset-0 max-sm:hidden" />
-        <Avatar />
+        <Portrait />
         <div className="relative">
           <Label as="p" className="reveal">
             {siteConfig.tagline}
@@ -160,12 +159,27 @@ function Hero() {
   );
 }
 
-function Avatar() {
+function Portrait() {
   return (
     <div className="reveal relative justify-self-start sm:order-last sm:mr-2 lg:mr-8" style={{ '--delay': '80ms' }}>
       <div className="rounded-full border border-line bg-bg p-1">
         <div className="relative size-20 overflow-hidden rounded-full bg-surface-2 sm:size-32 lg:size-36">
-          <Portrait className="size-full" />
+          {/* One sketch for each theme. Lazy, so only the visible one is fetched. */}
+          {[
+            ['light', 'dark:hidden'],
+            ['dark', 'hidden dark:block'],
+          ].map(([theme, visibility]) => (
+            <Image
+              key={theme}
+              src={`/assets/ayush-portrait-${theme}.webp`}
+              alt="Portrait of Ayush Sharma"
+              fill
+              quality={90}
+              sizes="(min-width: 1024px) 144px, (min-width: 640px) 128px, 80px"
+              className={`select-none object-cover ${visibility}`}
+              draggable={false}
+            />
+          ))}
         </div>
       </div>
     </div>
