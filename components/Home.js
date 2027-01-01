@@ -10,6 +10,8 @@ import SkylineSection from '@/components/skyline/SkylineSection';
 import DialogHost from '@/components/home/DialogHost';
 import DialogTrigger from '@/components/home/DialogTrigger';
 import CopyEmail from '@/components/home/CopyEmail';
+import LocalTime from '@/components/home/LocalTime';
+import SayName from '@/components/home/SayName';
 import { BOSS_URL } from '@/components/home/boss';
 import { Label, Row, Spacer, buttonClass, navItemClass } from '@/components/ui/frame';
 
@@ -83,7 +85,7 @@ function Hero() {
             {siteConfig.tagline}
           </Label>
           {/* Shrinks to the name, so the line below ends exactly where the signature does. */}
-          <div className="w-fit">
+          <div className="relative w-fit">
             <h1 className={`${signature.className} mt-3 text-[2.6rem] font-bold leading-[1.15] text-fg sm:text-6xl lg:text-[4.25rem]`}>
               {/* The wipe cover sits on this span rather than the heading so it is exactly as
                   wide as the name, and never reaches the rails or the line above. */}
@@ -95,6 +97,10 @@ function Hero() {
                 <a href="/matrix" aria-hidden tabIndex={-1} className="relative bottom-[0.21em] ml-[0.03em] inline-block size-[0.085em] rounded-full bg-red-500 transition-transform duration-300 hover:scale-150" />
               </span>
             </h1>
+            {/* Out of the flow, so the line below still ends where the name does. */}
+            <div className="reveal absolute left-full top-0 ml-2 mt-3 flex h-[3rem] items-center sm:ml-3 sm:h-[4.3rem] lg:h-[4.9rem]" style={{ '--delay': '650ms' }}>
+              <SayName src="/assets/ayush-sharma.mp3" />
+            </div>
             {/* The pronouns sit where the signature line trails off, and arrive as it finishes drawing.
                 The row is 1px tall so the text centers on the line without pushing the bio down. */}
             <div className="mt-2 flex h-px items-center gap-2.5">
@@ -107,6 +113,7 @@ function Hero() {
           <p className="reveal mt-5 max-w-md text-[15px] leading-relaxed text-muted sm:text-base" style={{ '--delay': '80ms' }}>
             {siteConfig.bio}
           </p>
+          <LocalTime className="reveal mt-4" style={{ '--delay': '100ms' }} />
           <div className="reveal mt-6 flex flex-wrap items-center gap-2" style={{ '--delay': '120ms' }}>
             <DialogTrigger dialog="contact" className={buttonClass.primary}>
               <Mail size={15} strokeWidth={1.75} aria-hidden />
