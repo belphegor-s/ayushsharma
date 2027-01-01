@@ -1,11 +1,14 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Play, Square } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { Piano as PianoIcon, Play, Square } from 'lucide-react';
 import { RiGithubFill } from 'react-icons/ri';
 import posthog from '@/lib/posthog';
 import { isMuted, onMutedChange } from '@/lib/sound';
 import { Label, buttonClass } from '@/components/ui/frame';
 import { contributionsText, formatDay, toWeeks } from '@/components/skyline/format';
+
+const Piano = dynamic(() => import('@/components/skyline/Piano'), { ssr: false });
 
 /* Keys that move the slider, in weeks. */
 const STEPS = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 4, PageDown: -4, Home: -Infinity, End: Infinity };
@@ -22,6 +25,8 @@ export default function Skyline({ start, counts, summary }) {
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [piano, setPiano] = useState(false);
+  const release = useRef(0);
 
   useEffect(() => {
     setMuted(isMuted());
@@ -65,6 +70,23 @@ export default function Skyline({ start, counts, summary }) {
     engine.current?.select(Math.min(last, Math.max(0, current + step)));
   };
 
+  // Each piano note fills a week, which lets go once the playing pauses.
+  const strike = useCallback((at) => {
+    engine.current?.strike(at);
+    clearTimeout(release.current);
+    release.current = setTimeout(() => engine.current?.select(null), 900);
+  }, []);
+  const closePiano = useCallback(() => setPiano(false), []);
+  useEffect(() => () => clearTimeout(release.current), []);
+
+  const togglePiano = () => {
+    if (!piano) {
+      engine.current?.stop();
+      posthog.capture('opened_piano');
+    }
+    setPiano(!piano);
+  };
+
   const toggle = () => {
     if (playing) {
       engine.current?.stop();
@@ -89,14 +111,27 @@ export default function Skyline({ start, counts, summary }) {
             My year in one line.
           </h2>
         </div>
-        <button type="button" data-sound="none" onClick={toggle} disabled={!ready} className={buttonClass.secondary}>
-          {playing ? <Square size={11} strokeWidth={2} fill="currentColor" aria-hidden /> : <Play size={11} strokeWidth={2} fill="currentColor" aria-hidden />}
-          {playing ? 'Stop' : 'Play it'}
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            aria-expanded={piano}
+            aria-label="Play it on your keyboard"
+            title="Play it on your keyboard"
+            onClick={togglePiano}
+            disabled={!ready}
+            className={`${buttonClass.secondary} aspect-square justify-center !px-0 aria-expanded:bg-surface-2`}
+          >
+            <PianoIcon size={15} strokeWidth={1.75} aria-hidden />
+          </button>
+          <button type="button" data-sound="none" onClick={toggle} disabled={!ready} className={buttonClass.secondary}>
+            {playing ? <Square size={11} strokeWidth={2} fill="currentColor" aria-hidden /> : <Play size={11} strokeWidth={2} fill="currentColor" aria-hidden />}
+            <span className="max-[419px]:sr-only">{playing ? 'Stop' : 'Play it'}</span>
+          </button>
+        </div>
       </div>
       <p className="mt-2 truncate px-5 text-[13px] tabular-nums leading-relaxed text-muted sm:px-6">
-        <span className={selected === null ? '' : 'sr-only'}>{summary}</span>
-        {selected !== null && (
+        <span className={selected === null || piano ? '' : 'sr-only'}>{summary}</span>
+        {selected !== null && !piano && (
           <span aria-hidden>
             {describe(selected)}
             {playing && muted && ' (sound is off)'}
@@ -118,6 +153,7 @@ export default function Skyline({ start, counts, summary }) {
       >
         <canvas ref={canvas} aria-hidden className="block size-full touch-pan-y" />
       </div>
+      {piano && <Piano onStrike={strike} onClose={closePiano} muted={muted} />}
     </>
   );
 }

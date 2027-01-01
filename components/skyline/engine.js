@@ -249,6 +249,15 @@ export function createSkyline(canvas, { start, weeks, onSelect, onPlaying }) {
     if (pick(w) && w !== null && weeks[w].total) playSound('note', Math.round(levels[w] * (NOTES - 1)), 0.6);
   }
 
+  /* A piano key lands somewhere along the year, 0 to 1. Leo runs there and hops. */
+  function strike(at) {
+    stop();
+    drawn = 1;
+    pick(Math.round(at * last));
+    if (!reduced.matches) leo.rise += 12;
+    wake();
+  }
+
   function play() {
     drawn = 1;
     playhead = -0.001;
@@ -325,6 +334,7 @@ export function createSkyline(canvas, { start, weeks, onSelect, onPlaying }) {
 
   return {
     select,
+    strike,
     play,
     stop,
     destroy() {
