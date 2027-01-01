@@ -21,7 +21,7 @@ import { Label, Row, Spacer, buttonClass, navItemClass } from '@/components/ui/f
 
 const LINKS = [
   { label: 'GitHub', value: siteConfig.author.github, href: siteConfig.social.github, icon: RiGithubFill },
-  { label: 'LinkedIn', value: siteConfig.author.name, href: siteConfig.social.linkedin, icon: RiLinkedinBoxFill },
+  { label: 'LinkedIn', value: siteConfig.author.linkedin, href: siteConfig.social.linkedin, icon: RiLinkedinBoxFill },
   { label: 'X', value: siteConfig.author.twitter, href: siteConfig.social.twitter, icon: RiTwitterXFill },
 ];
 
