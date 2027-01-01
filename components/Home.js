@@ -32,7 +32,7 @@ export default function Home({ projects, contributions }) {
         <a href="#work" className={`${navItemClass} max-sm:hidden`}>
           Work
         </a>
-        <DialogTrigger dialog="resume" className={navItemClass}>
+        <DialogTrigger dialog="resume" className={`${navItemClass} max-[419px]:hidden`}>
           Resume
         </DialogTrigger>
         <DialogTrigger dialog="contact" className={navItemClass}>
@@ -164,15 +164,15 @@ function Portrait() {
     <div className="reveal relative justify-self-start sm:order-last sm:mr-2 lg:mr-8" style={{ '--delay': '80ms' }}>
       <div className="rounded-full border border-line bg-bg p-1">
         <div className="relative size-20 overflow-hidden rounded-full bg-surface-2 sm:size-32 lg:size-36">
-          {/* Graphite on light, chalk on dark. Lazy, so only the visible one is fetched. */}
+          {/* One cut for each theme. Lazy, so only the visible one is fetched. */}
           {[
             ['light', 'dark:hidden'],
             ['dark', 'hidden dark:block'],
           ].map(([theme, visibility]) => (
             <Image
               key={theme}
-              src={`/assets/ayush-sketch-${theme}.webp`}
-              alt="Sketch of Ayush Sharma"
+              src={`/assets/ayush-silhouette-${theme}.webp`}
+              alt="Portrait of Ayush Sharma"
               fill
               sizes="(min-width: 1024px) 144px, (min-width: 640px) 128px, 80px"
               className={`select-none object-cover ${visibility}`}
