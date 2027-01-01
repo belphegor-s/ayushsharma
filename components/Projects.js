@@ -55,7 +55,7 @@ function TierHeader({ tier }) {
 function CoolGrid({ projects }) {
   const lead = projects.length % 2 === 1;
   return (
-    <ul className="grid gap-px bg-line sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
       {projects.map((project, i) => (
         <li key={project.slug} id={project.slug} className={`bg-bg ${lead && i === 0 ? 'sm:col-span-2' : ''}`}>
           <ProjectCard project={project} lead={lead && i === 0} />
