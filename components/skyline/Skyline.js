@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Piano as PianoIcon, Play, Square } from 'lucide-react';
+import { Piano as PianoIcon, Play, Square, X } from 'lucide-react';
 import { RiGithubFill } from 'react-icons/ri';
 import posthog from '@/lib/posthog';
 import { isMuted, onMutedChange } from '@/lib/sound';
@@ -25,7 +25,9 @@ export default function Skyline({ start, counts, summary }) {
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
   const [muted, setMuted] = useState(false);
+  // Mounted while open, and until it has finished folding away.
   const [piano, setPiano] = useState(false);
+  const [pianoOpen, setPianoOpen] = useState(false);
   const release = useRef(0);
 
   useEffect(() => {
@@ -76,15 +78,17 @@ export default function Skyline({ start, counts, summary }) {
     clearTimeout(release.current);
     release.current = setTimeout(() => engine.current?.select(null), 900);
   }, []);
-  const closePiano = useCallback(() => setPiano(false), []);
+  const closePiano = useCallback(() => setPianoOpen(false), []);
+  const removePiano = useCallback(() => setPiano(false), []);
   useEffect(() => () => clearTimeout(release.current), []);
 
   const togglePiano = () => {
-    if (!piano) {
+    if (!pianoOpen) {
       engine.current?.stop();
       posthog.capture('opened_piano');
+      setPiano(true);
     }
-    setPiano(!piano);
+    setPianoOpen(!pianoOpen);
   };
 
   const toggle = () => {
@@ -114,14 +118,15 @@ export default function Skyline({ start, counts, summary }) {
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
-            aria-expanded={piano}
+            aria-expanded={pianoOpen}
             aria-label="Play it on your keyboard"
             title="Play it on your keyboard"
             onClick={togglePiano}
             disabled={!ready}
-            className={`${buttonClass.secondary} aspect-square justify-center !px-0 aria-expanded:bg-surface-2`}
+            className={`${buttonClass.secondary} !grid aspect-square place-items-center !px-0 aria-expanded:bg-surface-2`}
           >
-            <PianoIcon size={15} strokeWidth={1.75} aria-hidden />
+            <PianoIcon size={15} strokeWidth={1.75} aria-hidden className={`theme-icon col-start-1 row-start-1 ${pianoOpen ? 'rotate-90 scale-0 opacity-0' : ''}`} />
+            <X size={15} strokeWidth={1.75} aria-hidden className={`theme-icon col-start-1 row-start-1 ${pianoOpen ? '' : '-rotate-90 scale-0 opacity-0'}`} />
           </button>
           <button type="button" data-sound="none" onClick={toggle} disabled={!ready} className={buttonClass.secondary}>
             {playing ? <Square size={11} strokeWidth={2} fill="currentColor" aria-hidden /> : <Play size={11} strokeWidth={2} fill="currentColor" aria-hidden />}
@@ -153,7 +158,7 @@ export default function Skyline({ start, counts, summary }) {
       >
         <canvas ref={canvas} aria-hidden className="block size-full touch-pan-y" />
       </div>
-      {piano && <Piano onStrike={strike} onClose={closePiano} muted={muted} />}
+      {piano && <Piano open={pianoOpen} onStrike={strike} onClose={closePiano} onClosed={removePiano} muted={muted} />}
     </>
   );
 }

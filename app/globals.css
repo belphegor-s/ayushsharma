@@ -124,6 +124,58 @@
   }
 }
 
+/* The skyline's piano. It unfolds from under the drawing, its keys settling one after the
+   other, and folds away the same way. A key dips at once and eases back up. */
+.piano-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.6s cubic-bezier(0.5, 0, 0.1, 1),
+    opacity 0.45s ease;
+}
+.piano-fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.piano-key {
+  transform-origin: top;
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.5, 0.64, 1),
+    background-color 0.45s ease-out,
+    color 0.3s;
+}
+.piano-key[data-down] {
+  transform: scaleY(1.02);
+  transition-duration: 0.05s;
+}
+.piano-fold[data-open='true'] .piano-key {
+  animation: piano-settle 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(80ms + var(--i) * 18ms) backwards;
+}
+.piano-fade {
+  animation: piano-fade 0.35s ease-out;
+}
+@keyframes piano-settle {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes piano-fade {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .piano-fold,
+  .piano-key,
+  .piano-fade {
+    transition: none;
+    animation: none !important;
+  }
+}
+
 /* Diagonal hatch for the empty spacer bands between sections. */
 .hatch {
   background-image: repeating-linear-gradient(-45deg, var(--line) 0 1px, transparent 1px 7px);
