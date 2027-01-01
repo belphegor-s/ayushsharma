@@ -171,7 +171,7 @@ function Portrait() {
           ].map(([theme, visibility]) => (
             <Image
               key={theme}
-              src={`/assets/ayush-silhouette-${theme}.webp`}
+              src={`/assets/ayush-flat-${theme}.webp`}
               alt="Portrait of Ayush Sharma"
               fill
               sizes="(min-width: 1024px) 144px, (min-width: 640px) 128px, 80px"
