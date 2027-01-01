@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight, Coffee } from 'lucide-react';
+import CurrentYear from '@/components/CurrentYear';
 import ThemeToggle from '@/components/ThemeToggle';
 import SeasonToggle from '@/components/season/SeasonToggle';
 import SoundToggle from '@/components/SoundToggle';
@@ -19,7 +20,7 @@ export default function SiteFooter() {
               <Coffee size={14} strokeWidth={1.75} className="text-subtle" aria-hidden />
             </p>
             <Label as="p">
-              © {new Date().getFullYear()} {siteConfig.author.name}
+              © <CurrentYear initial={new Date().getFullYear()} /> {siteConfig.author.name}
             </Label>
           </div>
           <div className="flex items-center gap-2 self-start sm:self-auto">
