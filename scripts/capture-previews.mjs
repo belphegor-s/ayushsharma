@@ -28,7 +28,9 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const OUT_DIR = path.join(ROOT, 'public', 'projects');
 const MANIFEST = path.join(ROOT, 'lib', 'previews.json');
 
-const VIEWPORT = { width: 1440, height: 900 };
+// `captureWidth` on a project overrides the width, for a first section that ends above the fold.
+const WIDTH = 1440;
+const RATIO = 1.6;
 // Twice the widest slot (the dialog, 622px). next/image derives the smaller sizes.
 const OUTPUT_WIDTH = 1280;
 // Sites captured at once, each in two colour schemes.
@@ -51,8 +53,8 @@ async function loadManifest() {
   }
 }
 
-async function capture(browser, url, colorScheme) {
-  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2, colorScheme, reducedMotion: 'reduce' });
+async function capture(browser, { url, captureWidth: width = WIDTH }, colorScheme) {
+  const context = await browser.newContext({ viewport: { width, height: width / RATIO }, deviceScaleFactor: 2, colorScheme, reducedMotion: 'reduce' });
   const page = await context.newPage();
   try {
     await page.goto(url, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => page.waitForLoadState('load'));
@@ -97,7 +99,7 @@ try {
   const run = async (project) => {
     const line = `${project.slug.padEnd(10)} ${project.url} …`;
     try {
-      const [light, dark] = await Promise.all([capture(browser, project.url, 'light'), capture(browser, project.url, 'dark')]);
+      const [light, dark] = await Promise.all([capture(browser, project, 'light'), capture(browser, project, 'dark')]);
       const entry = { light: await save(light, `${project.slug}-light`), captured: new Date().toISOString().slice(0, 10) };
       if ((await share(light, dark)) > SAME_THRESHOLD) entry.dark = await save(dark, `${project.slug}-dark`);
       manifest[project.slug] = entry;

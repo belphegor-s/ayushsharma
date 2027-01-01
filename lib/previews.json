@@ -46,10 +46,10 @@
   },
   "copyable": {
     "light": {
-      "src": "/projects/copyable-light.6ba78ba9.webp",
+      "src": "/projects/copyable-light.f243e8df.webp",
       "width": 1280,
       "height": 800,
-      "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoQAAoAA4BaJZgC7AEQ5W71IR9wAP7vqTQ0nALQWII5OqJ54zMsJWkBmD2VOSplUsLvFZE6JFIOgz7CZYt5w+6WEY4/LRnAAAA="
+      "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoQAAoAA4BaJagC7AEQ0rrbIacUAP7vqTQzvlYY5Jgp81mS2MQWVqVM+8ruFxxrZ1Ln/DcLvPDnvZCF2PuBOdDJzfiQAA=="
     },
     "captured": "2027-01-01"
   },
